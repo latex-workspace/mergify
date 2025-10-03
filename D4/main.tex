@@ -1,0 +1,913 @@
+%&../.preamble
+\endofdump
+
+\usepackage{setspace}
+\usepackage{tabularx}
+\begin{document}\phantom{a}
+\begin{center}
+	\vskip0.5cm
+	{\huge Ingegneria del Software}\\[20pt]
+	{\large Dipartimento di Ingegneria e Scienza dell’Informazione}\\[30pt]
+	{\large Gruppo G-51: Giuliano Campagnolo, Elisa Beltrame, Mattia Marini}
+\end{center}
+\begin{tikzpicture}[remember picture,overlay]
+	\node (unitn) [anchor=south east,xshift=-1cm,yshift=1cm] at (current page.south east){\includegraphics[width=2cm]{images/Logo/Unitn_logo.jpg}};
+	%\node (a) [anchor = south west, xshift=2cm, yshift=2cm] at (current page.south west){\large Anno accademico 2022/2023};
+	\draw (current page.south west) ++ (2,0) coordinate (tmp);
+	\draw (unitn -| tmp) node [anchor = west] {\large Anno accademico 2022/2023};
+	\node [anchor = east, yshift = -1.5] at (unitn.west) {\large Università di Trento};
+	%\node [anchor = north west, yshift=-1] at (a.south west) {\large $ 1^{\text{ o }} $ semestre};
+\end{tikzpicture}
+\vskip20mm
+\begin{minipage}[c]{0.40\textwidth}
+	\includegraphics[width = 5cm]{images/Logo/Logo.pdf }
+\end{minipage}
+%
+\begin{minipage}[c]{0.58\textwidth}
+	{\LARGE Mergify - merge your events}
+\end{minipage}
+\vskip3cm
+\begin{center}
+	\hrule
+	\vskip10mm
+	{\huge Deliverable 4 }
+	\vskip5mm
+	{\large Analisi della struttura del codice}
+	\vskip10mm
+	\hrule
+	\vskip20mm
+\end{center}
+\newpage
+\doublespacing
+\setcounter{tocdepth}{2}
+\tableofcontents
+\singlespacing
+
+\newpage
+
+\renewcommand{\baselinestretch}{1.25}\normalsize
+
+
+\newpage
+
+\section{Scopo del documento} \label{scopo-del-documento}
+
+Il presente documento fornisce un'ampia panoramica sullo sviluppo di una componente significativa dell'applicazione web Mergify.
+
+Nel primo capitolo, viene presentato lo user flow, rappresentato attraverso un diagramma in cui vengono descritte tutte le azioni eseguibili nulla parte implementata di Mergify. Questo include una descrizione dettagliata delle richieste front-end su ciascuna pagina e delle possibili risposte.
+
+A seguire, viene fornita un'analisi della struttura del codice realizzato, comprendente le dipendenze installate, i modelli sviluppati e le API implementate.
+
+Un'attenzione particolare è dedicata alla descrizione delle API implementate, attraverso l'uso del diagramma delle risorse e del diagramma di estrazione, che identificano gli elementi estratti a partire dal diagramma delle classi.
+
+Nel quarto capitolo è dettagliato il processo di documentazione delle API. Successivamente, vengono fornite brevi descrizioni delle pagine implementate e del repository di GitHub, accompagnate da istruzioni per il deployment.
+
+In seguito, viene descritta la parte front-end dell'applicazione, con un’analisi di ciascuna pagina implementata.
+
+Infine, vengono presentati diversi casi di test sviluppati per verificare il corretto funzionamento delle API, completando così l'analisi e lo sviluppo dell'applicazione web Mergify.
+
+\section{User flow} \label{user-flow}
+
+In questa sezione viene illustrato lo user flow dell'applicazione, che descrive in dettaglio le funzionalità disponibili nell'implementazione presentata in questo documento.
+
+Di seguito è fornita una legenda che illustra i diversi componenti utilizzati nello user-flow.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{images/userflow/legenda.pdf}
+\caption{Legenda dello user flow}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{images/userflow/uf.pdf}
+\caption{User flow}
+\end{figure}
+
+\section{Application implementation and documentation} \label{application-implementation-and-documentation}
+
+L'applicazione Mergify è stata realizzata impiegando NodeJS per il front-end, mentre per il back-end è stato adottato MongoDB per la memorizzazione dei dati. Come evidenziato nello user flow, sono state implementate tutte le funzionalità relative alla registrazione, al login, alla creazione e gestione degli eventi, al caricamento di un calendario, nonché alla navigazione tra il gruppo e il profilo personale.
+
+Il codice è diviso in tre repository:
+
+\begin{itemize}
+  \item frontend: contiene il front-end dell’utente;
+  \item admin-dashboard: contiene il front-end di un utente admin (serve come testing per determinate API);
+  \item backend: il back-end dell’applicazione.
+\end{itemize}
+
+\subsection{Project Structure} \label{project-structure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[scale=0.78]{images/pstructure/main}
+\caption{Struttura del progetto}
+\end{figure}
+
+è composta dai seguenti file e cartelle:
+
+\begin{itemize}
+  \item Cartella Public;
+  \item Cartella src;
+  \item File .env per le variabili d’ambiente.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\includegraphics[scale=0.78]{images/pstructure/font}
+\caption{Cartella Public}
+\end{figure}
+
+La cartella public è formata dai seguenti file e cartelle:
+
+\begin{itemize}
+  \item Cartella fonts, include i font usati nel sito;
+  \item Cartella img, raccoglie le immagini usate in svg;
+  \item File index.html, il file HTML che definisce la struttura del sito;
+  \item File favicon.ico, manifest.json, logo192.png, logo512.png, in cui sono racchiuse altre immagini e icone utili.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\includegraphics[scale=0.78]{images/pstructure/src}
+\caption{Cartella src}
+\end{figure}
+
+Il restante è implementato nella cartella src, che contiene le seguenti cartelle e file:
+
+\begin{itemize}
+  \item Cartella components, che ospita vari componenti riutilizzabili nel codice;
+  \item Cartella model, in cui sono racchiusi i modelli utilizzati nel codice;
+  \item Cartella pages, contienente le diverse pagine dell'applicazione;
+  \item Cartella server, che gestisce API;
+  \item Cartella utils, in cui sono raccolti gli strumenti e le funzioni utili;
+  \item Files App.js e App.css, le quali gestiscono le funzionalità e la presentazione delle pagine;
+  \item Files Index.js e Index.css, che costituiscono il punto d'ingresso principale dell’applicazione.
+\end{itemize}
+
+\subsection{Project Dependencies}
+
+I moduli Node utilizzati e aggiunti al file *package.json*, nel campo *dependencies*, sono:
+
+\begin{itemize}
+  \item cors: modulo che consente alla web app di supportare il Cross-Origin Resource Sharing protocol (CORS).
+  \item dotenv: permette di l’uso delle variabili d’ambiente definite nel file ‘.env’.
+  \item express: framework che fornisce numerose funzionalità per la creazione e la gestione delle API.
+  \item jsonwebtoken: modulo per la creazione e la gestione di un token d’accesso.
+  \item mongoose: fornisce le funzioni necessarie per interagire con MongoDB.
+  \item multer: gestisce il body delle richieste nelle API.
+  \item nodemailer: utilizzato per l’invio di email agli utenti.
+  \item swagger-ui-express: strumento per documentare e testare la API progettato.
+  \item jest: modulo usato per il testing delle API e delle funzioni nel back-end.
+  \item supertest: modulo per effettuare chiamate alle API in fase di testing.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\includegraphics[scale=0.78]{images/pdependencies/dep}
+\caption{Dipendenze del progetto}
+\end{figure}
+
+\subsection{Project Data or DB} \label{project-data-or-db}
+
+Per la gestione dei dati utili all’applicazione si è definito:
+
+\begin{itemize}
+  \item User;
+  \item Group;
+  \item Calendar;
+  \item Event.
+\end{itemize}
+
+\subsubsection{Modello \textit{User}}
+
+Per memorizzare i dati degli utenti della nostra web app è stato creato il modello ‘User’:
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{images/pdb/user}
+\caption{Modello User}
+\end{figure}
+
+\subsubsection{Modello \textit{Group}}
+
+Il modello ‘Group’ è stato utilizzato per memorizzare i dati relativi ai diversi gruppi:
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{images/pdb/group}
+\caption{Modello Group}
+\end{figure}
+
+\subsubsection{Modello \textit{Event}}
+
+Relativamente agli eventi, è stato definito il modello ‘Event’:
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{images/pdb/event}
+\caption{Modello Event}
+\end{figure}
+
+\subsubsection{Modello \textit{Calendar}}
+
+Infine per i calendari si è servito del modello Calendar:
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{images/pdb/calendar}
+\caption{Modello Calendar}
+\end{figure}
+
+\section{Project APIs} \label{project-apis}
+
+Questo capitolo analizza le API sviluppate e utilizzate durante la scrittura del codice.
+
+\subsection{Estrazione delle risorse del Class Diagram} \label{estrazione-delle-risorse-del-class-diagram}
+
+\begin{itemize}
+  \item \textbf{Groups:} Memorizza i gruppi;
+  \item \textbf{Users:} Memorizza gli utenti.
+\end{itemize}
+
+La risorsa User contiene i seguenti attributi: name, surname, emailAddress, password, calendar, creationDate, groups.
+
+La risorsa implementa le seguenti API:
+
+\begin{itemize}
+  \item getUserById;
+  \item deleteUser;
+  \item updateUserProperty;
+  \item createUser;
+  \item loginUser;
+  \item logout.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{images/pcd/user.pdf}
+\caption{Diagramma delle risorse User}
+\end{figure}
+
+La risorsa Groups contiene i seguenti attributi: name, leaderID, description, creationDate, users, calendar.
+
+La risorsa Groups implementa le seguenti API:
+
+\begin{itemize}
+  \item getGroupbyId;
+  \item deleteGroup;
+  \item updateGroupProperty;
+  \item createGroup.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{images/pcd/group.pdf}
+\caption{Diagramma delle risorse Groups}
+\end{figure}
+
+\subsection{Diagramma delle risorse} \label{diagramma-delle-risorse}
+
+Il Diagramma delle risorse illustrato rappresenta una specifica del processo di Resources Extraction. Per ottimizzare chiarezza e modularità, il diagramma è suddiviso in cinque sezioni. Oltre alle API principali del progetto, sono incluse alcune API aggiuntive necessarie per garantire il corretto funzionamento delle API principali.
+
+Ogni diagramma illustra gli input e gli output delle diverse API. Poiché le API possono generare vari tipi di errori, è stato adottato un formato di output standard che include anche il codice dell'errore. Analogamente, per le API che restituiscono esclusivamente un codice di conferma, l’output che riflette tale funzionalità.
+
+\subsubsection{Gestione User}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{images/diagrammarisorse/user.pdf}
+\caption{Gestione User}
+\end{figure}
+
+\subsubsection{Gestione Group}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{images/diagrammarisorse/group.pdf}
+\caption{Gestione Group}
+\end{figure}
+
+\subsubsection{Gestione Calendario}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{images/diagrammarisorse/calendario.pdf}
+\caption{Gestione Calendario}
+\end{figure}
+
+\subsubsection{Gestione Link}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{images/diagrammarisorse/link.pdf}
+\caption{Gestione Link}
+\end{figure}
+
+\subsubsection{Gestione Sistema}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{images/diagrammarisorse/gestione.pdf}
+\caption{Gestione Sistema}
+\end{figure}
+
+
+\subsection{Sviluppo API} \label{sviluppo-api}
+
+In questa sezione viene descritta le API implementate e il loro funzionamento. 
+
+Per una comprensione completa, è opportuno iniziare con la presentazione delle funzioni ausiliarie, organizzate come segue:
+
+\begin{itemize}
+    \item Gestione delle collezioni: per la gestione delle collection;
+    \item Middleware: per la gestione delle autenticazioni all’interno dell’API;
+    \item Utility: per la gestione delle password, il debug e altre funzioni ausiliarie;
+\end{itemize}
+
+In aggiunta è presente un file ‘returnCodes.mjs’ che contiene tutti i messaggi di ritorno, inclusi errori e conferme.
+
+Successivamente, verranno presentate le API implementate.
+
+\subsection{Gestione delle collezioni} \label{gestione-delle-collezioni}
+
+Le API fanno uso di specifiche funzioni per estrarre i dati dalle collezioni, le quali sono definite nel file ‘Db.mjs’. Le funzioni incluse sono le seguenti:
+
+\begin{itemize}
+    \item \textbf{connect():} Stabilisce la connessione al database MongoDB utilizzando MongoClient. Inizializza le collezioni per gruppi, utenti, amministratori e token di accesso.  
+    \begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{images/gestcollez/connect}
+    \caption{Funzione connect()}
+    \end{figure}
+    
+    \item \textbf{getUserById(uid):} ricerca un utente dal database MongoDB cercandolo per ID. Se l'ID non è valido, ritorna ‘false’.
+    \item \textbf{getUserByMail(email):} trova un utente dal database MongoDB cercandolo per indirizzo email.
+    \item \textbf{getAdmin(username):} recupera un amministratore cercandolo per nome utente.
+    \item \textbf{getGroupById(gid):} estrae un gruppo dal database MongoDB cercandolo per ID. Se l'ID non è valido, ritorna ‘null’.
+    \item \textbf{getGroupByName(name):} restituisce un gruppo dal database MongoDB cercandolo per nome.  
+    \begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{images/gestcollez/connect}
+    \caption{Funzione getGroupByName()}
+    \end{figure}
+    
+    \item \textbf{deleteUser(uid):} elimina un utente dal database MongoDB cercandolo per ID. Se l'ID non è valido o l'utente non esiste, ritorna ‘null’. Inoltre, aggiorna i gruppi a cui l'utente appartiene.  
+    \begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{images/gestcollez/deleteUser}
+    \caption{Funzione deleteUser()}
+    \end{figure}
+
+    \item \textbf{deleteGroup(gid):} elimina un gruppo dal database MongoDB cercandolo per ID. Se l'ID non è valido o il gruppo non esiste, ritorna ‘null’. Inoltre aggiorna gli utenti che appartengono al gruppo.  
+    \begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{images/gestcollez/deleteGroup}
+    \caption{Funzione deleteGroup()}
+    \end{figure}
+    
+    \item \textbf{patchUser(uid, obj):} aggiorna le informazioni di un utente specifico nel database MongoDB. Ritorna ‘true’ se l'aggiornamento ha avuto successo, altrimenti ‘false’.
+    \item \textbf{patchGroup(gid, obj):} aggiorna le informazioni di un gruppo specifico nel database MongoDB. Ritorna ‘true’ se l'aggiornamento ha avuto successo, altrimenti ‘false’.  
+    \begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{images/gestcollez/patch}
+    \caption{Funzione patchGroup()}
+    \end{figure}
+    
+    \item \textbf{addEventToUserCal(uid, collectionName, event):} aggiunge un evento al calendario di un utente specifico. Ritorna ‘true’ se l'operazione ha avuto successo, altrimenti ‘false’.
+    \item \textbf{addEventToGroupCal(gid, collectionName, event):} aggiunge un evento al calendario di un gruppo specifico. Ritorna ‘true’ se l'operazione ha avuto successo, altrimenti ‘false’.  
+    \begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{images/gestcollez/addevent}
+    \caption{Funzione addEventToGroupCal()}
+    \end{figure}
+    
+    \item \textbf{removeEventFromUserCal(uid, collectionName, index):} rimuove un evento dal calendario di un utente specifico in base all'indice dell'evento. Ritorna ‘true’ se l'operazione ha avuto successo, altrimenti ‘false’.
+    \item \textbf{removeEventFromGroupCal(gid, collectionName, index):} rimuove un evento dal calendario di un gruppo specifico in base all'indice dell'evento. Ritorna ‘true’ se l'operazione ha avuto successo, altrimenti ‘false’.  
+    \begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{images/gestcollez/remevent}
+    \caption{Funzione removeEventFromGroupCal()}
+    \end{figure}
+    
+    \item \textbf{removeLink(userId, groupId):} rimuove il collegamento tra un utente e un gruppo, aggiornando entrambe le collezioni. Ritorna ‘true’ se l'operazione ha avuto successo, altrimenti ‘false’.  
+    \begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{images/gestcollez/removelink}
+    \caption{Funzione removeLink()}
+    \end{figure}
+    
+    \item \textbf{addLink(userId, groupId):} aggiunge un collegamento tra un utente e un gruppo, aggiornando entrambe le collezioni. Ritorna ‘true’ se l'operazione ha avuto successo, altrimenti ‘false’.  
+    \begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{images/gestcollez/addlink}
+    \caption{Funzione addLink()}
+    \end{figure}
+    
+    \item \textbf{createGroup(name, leader, description, users):} crea un nuovo gruppo nel database MongoDB. Se esiste un gruppo con lo stesso nome, ritorna ‘null’; altrimenti, procede con l’inserimento del nuovo gruppo.
+    \item \textbf{createUser(user):} crea un nuovo utente nel database MongoDB. Se è presente un utente con lo stesso indirizzo email, ritorna ‘null’, altrimenti procede con l’inserimento del nuovo utente.
+    \item \textbf{checkAccessToken(accessToken):} verifica un token di accesso per determinare il livello di privilegio associato. Restituisce ‘-1’ se il formato del token è errato, ‘null’ se il token non esiste, oppure il livello di privilegio se il token è valido.
+    \item \textbf{resetUsersCollection():} elimina tutti gli utenti dalla collezione Users e ritorna il numero di documenti eliminati.
+    \item \textbf{resetGroupsCollection():} elimina tutti i gruppi dalla collezione Groups e ritorna il numero di documenti eliminati.  
+    \begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{images/gestcollez/createGroup}
+    \caption{Funzione resetGroupsCollection()}
+    \end{figure}
+\end{itemize}
+
+\subsection{Middleware} \label{middleware}
+
+Di seguito sono descritte le funzioni utilizzate all’interno dell’API per verificare le autorizzazioni e gestire la sicurezza nelle operazioni relative a utenti e gruppi, inclusi l'aggiunta, la rimozione e la modifica di eventi.   
+Queste funzioni utilizzano token JWT per autenticare le richieste e controllare i privilegi degli utenti. 
+
+Tali funzioni sono situate alla fine del file “middleware.mjs”:
+
+\begin{itemize}
+    \item \textbf{checkUserRemoveEventPriv(req, res, next):} verifica se l'utente possiede i privilegi necessari per rimuovere un evento dal proprio calendario e, successivamente, chiama il middleware successivo. Include anche un controllo dell'autenticazione.  
+    \begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{images/middleware/checkrem}
+    \caption{Funzione checkUserRemoveEventPriv()}
+    \end{figure}
+    
+    \item \textbf{checkGroupRemoveEventPriv(req, res, next):} accerta se l'utente ha i privilegi per rimuovere un evento dal calendario di un gruppo, verificando sia l'autenticazione sia la validità dei dati forniti.  
+    \begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{images/middleware/checkrem}
+    \caption{Funzione checkGroupRemoveEventPriv()}
+    \end{figure}
+    
+    \item \textbf{checkUserAddEventPriv(req, res, next):} valuta se l'utente ha i privilegi per aggiungere un evento al proprio calendario, controllando l'autenticità delle date e l'autenticazione.  
+    \begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{images/middleware/1}
+    \caption{Funzione checkUserAddEventPriv()}
+    \end{figure}
+    
+    \item \textbf{checkGroupAddEventPriv(req, res, next):} determina se l'utente ha i privilegi necessari per aggiungere un evento al calendario di un gruppo, verificando l'autenticità delle date e l'autenticazione.  
+    \begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{images/middleware/1}
+    \caption{Funzione checkGroupAddEventPriv()}
+    \end{figure}
+    
+    \item \textbf{checkAut(req, res, next):} middleware che verifica la presenza e l'autenticità del token di autenticazione (JWT) nell'intestazione della richiesta. Se il token è valido, estrae l'ID utente e il ruolo; altrimenti, restituisce un errore.
+    \item \textbf{isAdmin(req, res, next):} verifica se l'utente dispone di privilegi di amministratore. Se sì, prosegue con il middleware successivo; altrimenti, restituisce un errore.  
+    \begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{images/middleware/2}
+    \caption{Funzione isAdmin()}
+    \end{figure}
+    
+    \item \textbf{loginUser(req, res, next):} middleware per il login dell'utente. Confronta le credenziali fornite (username e password) con quelle memorizzate nel database. Se le credenziali sono valide, prosegue al middleware successivo.
+    \item \textbf{loginAdmin(req, res, next):} middleware per il login dell'amministratore. Verifica le credenziali di accesso con quelle memorizzate nel database. Se le credenziali sono corrette, procede al middleware successivo.  
+    \begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{images/middleware/3}
+    \caption{Funzione loginAdmin()}
+    \end{figure}
+    
+    \item \textbf{checkUserDeletionPriv(req, res, next):} controlla se l'utente ha i privilegi necessari per eliminare un altro utente. Verifica l'autenticazione e i diritti dell'utente.
+    \item \textbf{checkGruopDeletionPriv(req, res, next):} verifica se l'utente ha i privilegi per eliminare un gruppo. Controlla se l'utente è il leader del gruppo o un amministratore.  
+    \begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{images/middleware/4}
+    \caption{Funzione checkGruopDeletionPriv()}
+    \end{figure}
+    
+    \item \textbf{checkLinkPriv(req, res, next):} verifica i privilegi necessari per aggiungere un utente a un gruppo. Controlla la validità dell'utente e del gruppo e verifica l'autenticazione.
+    \item \textbf{checkUnlinkPriv(req, res, next):} controlla i privilegi necessari per rimuovere un utente da un gruppo. Verifica che l'utente faccia parte del gruppo e controlla l'autenticazione.  
+    \begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{images/middleware/5}
+    \caption{Funzione checkUnlinkPriv()}
+    \end{figure}
+    
+    \item \textbf{checkGroupPropertyModifiable(req, res, next):} verifica se l'utente ha i privilegi necessari per modificare le proprietà di un gruppo. Controlla l'autenticazione e verifica che le modifiche richieste siano consentite.  
+    \begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{images/middleware/6}
+    \caption{Funzione checkGroupPropertyModifiable()}
+    \end{figure}
+    
+    \item \textbf{checkUserPropertyModifiable(req, res, next):} controlla se l'utente ha i privilegi per modificare le proprietà del proprio profilo utente. Verifica l'autenticazione e controlla che le modifiche richieste siano permesse.  
+    \begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{images/middleware/7}
+    \caption{Funzione checkUserPropertyModifiable()}
+    \end{figure}
+\end{itemize}
+
+\subsection{Utility per Gestione Password, Debug e Funzioni Ausiliarie}
+
+Di seguito funzioni di utility per la gestione delle password (hashing e confronto), la stampa condizionale di messaggi colorati per il debug e alcune funzioni ausiliarie per generare amministratori fittizi, controllare variabili d'ambiente e validare date.
+
+Tali funzioni sono contenute nel file ‘utility.mjs’:
+
+\begin{itemize}
+    \item \textbf{hashPassword(pwd):} restituisce l'hash della password (pwd) o ‘null’ se il processo di hashing fallisce.
+    \item \textbf{comparePasswordWithHash(pwd, hash):} restituisce ‘true’ se la password (pwd) corrisponde all'hash fornito (hash), altrimenti ‘false’.
+    \item \textbf{dprint(string, opts):} stampa un parametro string sulla console con formattazione e colori, se ‘opts.debuglvl’ è sufficientemente alto e se è abilitato il supporto per i colori.
+    \item \textbf{generateRandomAdmin(username, password):} crea e restituisce un oggetto amministratore con un ID univoco, username e password hashata.
+    \item \textbf{checkEnvVariables():} verifica se tutte le variabili d'ambiente necessarie sono definite e restituisce ‘true’ se lo sono tutte, restituisce ‘false’.
+    \item \textbf{getCookieDomainFromUrl(url):} estrae e restituisce il dominio dalla URL fornita (url), gestendo i casi di URL locali e di dominio completo.
+    \item \textbf{isValidDate(input):} controlla se input è una data valida. Restituisce ‘true’ se lo è, altrimenti ‘false’.
+    \item \textbf{ANSIColors:} oggetto contenente codici di colore ANSI per la formattazione del testo nella console. Non è una funzione, ma un'utilità per dprint.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{images/util/1}
+\caption{Utility per Gestione Password, Debug e Funzioni Ausiliarie}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{images/util/2}
+\caption{Ulteriori Utility}
+\end{figure}
+
+\subsection{API per la gestione degli utenti} \label{api-per-la-gestione-degli-utenti}
+
+\begin{itemize}
+    \item \textbf{getUserById:} Recupera i dettagli di un utente specifico.  
+    \begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{images/api/7}
+    \caption{Funzione getUserById()}
+    \end{figure}
+    
+    \item \textbf{updateUserProperty:} Aggiorna una proprietà specifica di un utente  
+    \begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{images/api/5}
+    \caption{Funzione updateUserProperty()}
+    \end{figure}
+    
+    \item \textbf{deleteUser:} Elimina un utente specifico  
+    \begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{images/api/11}
+    \caption{Funzione deleteUser()}
+    \end{figure}
+    
+    \item \textbf{createUser:} Crea un nuovo utente  
+    \begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{images/api/15}
+    \caption{Funzione createUser()}
+    \end{figure}
+    
+    \item \textbf{deleteAllUsers:} Elimina tutti gli utenti (solo per gli amministratori)  
+    \begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{images/api/16}
+    \caption{Funzione deleteAllUsers()}
+    \end{figure}
+    
+    \item \textbf{loginUser:} Autentica un utente e genera un token di refresh  
+    \begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{images/api/19}
+    \caption{Funzione loginUser()}
+    \end{figure}
+    
+    \item \textbf{loginUserAdmin:} Come loginUser ma autentica l’admin  
+    \begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{images/api/20}
+    \caption{Funzione loginUserAdmin()}
+    \end{figure}
+    
+    \item \textbf{logout:} Annulla la sessione dell’utente eliminando il token di aggiornamento  
+    \begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{images/api/21}
+    \caption{Funzione logout()}
+    \end{figure}
+\end{itemize}
+
+\subsection{API per la gestione dei gruppi} \label{api-per-la-gestione-dei-gruppi}
+
+\begin{itemize}
+    \item \textbf{getGroupById:} Recupera i dettagli di un gruppo specifico  
+    \begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{images/api/8}
+    \caption{Funzione getGroupById()}
+    \end{figure}
+    
+    \item \textbf{updateGroupProperty:} Aggiorna una proprietà specifica di un gruppo  
+    \begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{images/api/6}
+    \caption{Funzione updateGroupProperty()}
+    \end{figure}
+    
+    \item \textbf{deleteGroup:} Elimina un gruppo specifico  
+    \begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{images/api/12}
+    \caption{Funzione deleteGroup()}
+    \end{figure}
+    
+    \item \textbf{createGroup:} Crea un nuovo gruppo  
+    \begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{images/api/14}
+    \caption{Funzione createGroup()}
+    \end{figure}
+    
+    \item \textbf{deleteAllGroups:} Elimina tutti i gruppi (solo per gli amministratori)  
+    \begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{images/api/17}
+    \caption{Funzione deleteAllGroups()}
+    \end{figure}
+\end{itemize}
+
+\subsection{API per la gestione delle relazioni tra utenti e gruppi} \label{api-per-la-gestione-delle-relazioni-tra-utenti-e-gruppi}
+
+\begin{itemize}
+    \item \textbf{unlinkUserFromGroup:} Rimuove il collegamento tra un utente e un gruppo  
+    \begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{images/api/10}
+    \caption{Funzione unlinkUserFromGroup()}
+    \end{figure}
+    
+    \item \textbf{linkUserToGroup:} Collega un utente a un gruppo  
+    \begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{images/api/9}
+    \caption{Funzione linkUserToGroup()}
+    \end{figure}
+\end{itemize}
+
+\subsection{API per la gestione del calendario} \label{api-per-la-gestione-del-calendario}
+
+\begin{itemize}
+    \item \textbf{deleteGroupCalendarEvent:} Rimuove un evento dal calendario di un gruppo specifico.  
+    \begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{images/api/1}
+    \caption{Funzione deleteGroupCalendarEvent()}
+    \end{figure}
+    
+    \item \textbf{deleteUserCalendarEvent:} Rimuove un evento dal calendario di un utente specifico.  
+    \begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{images/api/2}
+    \caption{Funzione deleteUserCalendarEvent()}
+    \end{figure}
+    
+    \item \textbf{addGroupCalendarEvent:} Aggiunge un evento al calendario di un gruppo specifico.  
+    \begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{images/api/3}
+    \caption{Funzione addGroupCalendarEvent()}
+    \end{figure}
+    
+    \item \textbf{addUserCalendarEvent:} Aggiunge un evento al calendario di un utente specifico.  
+    \begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{images/api/4}
+    \caption{Funzione addUserCalendarEvent()}
+    \end{figure}
+\end{itemize}
+
+\subsection{API per la gestione dello stato del sistema} \label{api-per-la-gestione-dello-stato-del-sistema}
+
+\begin{itemize}
+    \item \textbf{getSystemState:} Restituisce lo stato corrente del sistema, ovvero la lista di tutti gli utenti e di tutti i gruppi.  
+    \begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{images/api/13}
+    \caption{Funzione getSystemState()}
+    \end{figure}
+    
+    \item \textbf{testServerStatus:} API di test utilizzata per verificare il corretto funzionamento del server.  
+    \begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{images/api/24}
+    \caption{Funzione testServerStatus()}
+    \end{figure}
+    
+    \item \textbf{restrictAccessAPI:} API di test per verificare l'autenticazione dell'utente.  
+    \begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{images/api/23}
+    \caption{Funzione restrictAccessAPI()}
+    \end{figure}
+    
+    \item \textbf{tokenRefresh:} Restituisce un token JWT temporaneo per accedere alle API protette.  
+    \begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{images/api/18}
+    \caption{Funzione tokenRefresh()}
+    \end{figure}
+    
+    \item \textbf{currentId:} Restituisce l’ID dell’utente attualmente autenticato.  
+    \begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{images/api/25}
+    \caption{Funzione currentId()}
+    \end{figure}
+\end{itemize}
+
+\section{API documentation} \label{api-documentation}
+
+Le API locali fornite dall'applicazione Mergify sono state documentate tramite Swagger UI Express, un modulo NodeJS. Questo metodo consente di rendere la documentazione delle API facilmente accessibile a chiunque abbia accesso al codice sorgente. Per la creazione dell'endpoint dedicato alla visualizzazione delle API, è stato impiegato Swagger UI, che genera una pagina web basata sulle specifiche OpenAPI.
+
+Di seguito è disponibile la pagina web che presenta la documentazione delle API necessarie per la gestione dei dati all'interno della nostra applicazione. L'endpoint per accedere a questa documentazione è: \url{https://mergify-backhand.onrender.com/docs}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{images/swagger/1}
+\caption{Swagger UI Documentazione 1}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{images/swagger/2}
+\caption{Swagger UI Documentazione 2}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{images/swagger/3}
+\caption{Swagger UI Documentazione 3}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{images/swagger/4}
+\caption{Swagger UI Documentazione 4}
+\end{figure}
+
+
+\section{FrontEnd implementation} \label{frontend-implementation}
+
+Il front end è composto dalle seguenti pagine:
+
+\begin{itemize}
+    \item Login
+    \item Signup
+    \item My cal
+    \item My groups
+    \item Info utente
+    \item Group cal
+\end{itemize}
+
+Dalle pagine di login e registrazione è possibile passare dall'una all'altra. Una volta effettuato l'accesso, è disponibile una barra di navigazione superiore che consente di accedere rapidamente alle pagine "My Cal" e "My Groups". Inoltre, da questa barra è possibile eseguire il logout e ritornare alla pagina di login.
+
+\subsection{Login} \label{login}
+
+La pagina è suddivisa in due sezioni: a sinistra è possibile interagire con il sito, mentre a destra è fornita una breve descrizione.
+
+Nella pagina di login, sono presenti due campi di testo per inserire l'email e la password. L'autenticazione avviene tramite il pulsante di login. Inoltre, sono disponibili una casella di controllo per il salvataggio della password e un link per il reset della stessa. È anche presente un collegamento per accedere alla pagina di registrazione.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{images/front/1}
+\caption{Pagina di login}
+\end{figure}
+
+\subsection{Signup} \label{signup}
+
+Anche la pagina di registrazione è suddivisa in due sezioni. Qui, oltre ai campi per l'email e la password, è richiesta una doppia conferma della password. In basso sono presenti i pulsanti per completare la registrazione o per tornare alla pagina di login.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{images/front/2}
+\caption{Pagina di registrazione}
+\end{figure}
+
+\subsection{My cal} \label{my-cal}
+
+Nella pagina "My Cal", l'utente può visualizzare il proprio calendario.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{images/front/3}
+\caption{Pagina "My Cal"}
+\end{figure}
+
+Nella parte destra dello schermo, l'utente ha la possibilità di cambiare visualizzazione del calendario, selezionando tra mese e settimana. È inoltre possibile tornare alla visualizzazione della settimana corrente utilizzando il pulsante "Today". In questa sezione sono presenti anche opzioni per caricare nuovi calendari o eliminarli.
+
+\begin{figure}[H]
+\centering
+  \includegraphics[scale=0.6]{images/front/4}
+\caption{Opzioni di visualizzazione e gestione del calendario}
+\end{figure}
+
+Nella parte sinistra della pagina, l'utente può visualizzare e aggiungere eventi.
+
+È presente una barra di navigazione che consente di spostarsi tra le diverse pagine, accedere alle proprie informazioni personali o eseguire il logout.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{images/front/5}
+\caption{Navigazione e gestione eventi}
+\end{figure}
+
+\subsection{My groups} \label{my-groups}
+
+La sezione "My Groups" presenta un elenco di gruppi, ciascuno accompagnato da una breve descrizione. Selezionando un gruppo, si apre una schermata laterale che fornisce ulteriori dettagli.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{images/front/6}
+\caption{Elenco gruppi}
+\end{figure}
+
+Nella schermata laterale sono disponibili pulsanti per invitare o rimuovere membri del gruppo. Inoltre, vengono visualizzate informazioni sui componenti, le date e una descrizione dettagliata del gruppo.
+
+La barra di navigazione è identica a quella della pagina "My Cal", ad eccezione della sezione "Mio Calendario", che è sostituita da una funzione di ricerca dei gruppi.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{images/front/7}
+\caption{Dettagli gruppo e navigazione}
+\end{figure}
+
+\subsection{Info utente} \label{info-utente}
+
+La schermata "Info Utente" visualizza l'icona, il nome e l'email dell'utente.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{images/front/8}
+\caption{Informazioni utente}
+\end{figure}
+
+
+\section{Testing} \label{testing}
+
+Tutte le API sono state testate manualmente utilizzando Swagger. In alternativa, è possibile eseguire i test tramite Postman.
+
+Per scopi di testing, l'accesso come amministratore è stato configurato con le seguenti credenziali predefinite: nome utente "Username1" e password "password1".
+
+\begin{center}
+  \begin{table}[H]
+  \small
+\centering
+  \begin{tabular}{|p{0.04\textwidth}|p{0.17\textwidth}|p{0.17\textwidth}|p{0.17\textwidth}|p{0.15\textwidth}|p{0.23\textwidth}|}
+\hline \hline
+\textbf{N} & \textbf{Descrizione} & \textbf{Test Data} & \textbf{Precondizioni} & \textbf{Dipendenze} & \textbf{Risultato atteso} \\ \hline
+\hline \hline
+1 & Registrazione. & \texttt{Email} \texttt{Password} & \texttt{Email} mai inserita nel sistema. & Nessuna. & L’account viene creato con successo. \\ \hline
+2 & Registrazione con email già utilizzata. & \texttt{Email} già presente nel database. & \texttt{Email} già presente nel database. & Dopo il caso 1. & Viene restituito un errore. \\ \hline
+3 & Registrazione co password non conforme ai criteri minimi & \texttt{Password} non conforme alle politiche di sicurezza. & Nessuna. & Nessuna. & Viene restituito un errore. \\ \hline
+4 & Login. & \texttt{Email} \texttt{Password} & \texttt{Email} e \texttt{Password} inserite nel database. & Dopo il caso 1. & L’accesso viene garantito e viene creato un cookie per la sessione. \\ \hline
+5 & Login con account non presente. & \texttt{Email} non presente nel database. & Nessuna. & Nessuna. & Viene restituito un errore. \\ \hline
+6 & Login con password errata. & \texttt{Password} non corretta associata a \texttt{Email} & \texttt{Email} presente nel database. & Dopo il caso 1. & Viene restituito un errore. \\ \hline
+7 & Leggere i dati di un utente. & \texttt{Id} & \texttt{Id} presente nel database. & Dopo il caso 4. & L’utente legge i dati corretti dell’utente. \\ \hline
+8 & Leggere i dati di un utente inesistente. & \texttt{Id} non esistente. & Nessuna. & Nessuna. & Viene restituito un errore. \\ \hline
+9 & Modificare i dati dell’utente. & \texttt{id} & \texttt{id} presente nel database. & Nessuna. & L’utente modifica i dati con successo. \\ \hline
+10 & Creare gruppo. & \texttt{name} \texttt{description} & Nessuna. & Nessuna. & L’utente crea un gruppo con successo. \\ \hline
+11 & Leggere gruppo. & \texttt{id} & \texttt{id} presente nel database & Nessuna. & L’utente legge il gruppo. \\ \hline
+12 & Leggere gruppo inesistente. & \texttt{id} non esistente. & Nessuna. & Nessuna. & Viene restituito un errore. \\ \hline
+13 & Modificare i dati del gruppo. & \texttt{id} & \texttt{id} presente nel database & Nessuna. & L’utente modifica i dati del gruppo con successo. \\ \hline
+14 & Eliminare un gruppo essendo leader. & \texttt{id} & \texttt{leaderid} del gruppo uguale a \texttt{id} & Nessuna. & L’utente elimina il gruppo. \\ \hline
+15 & Eliminare un gruppo non essendo leader. & \texttt{id} & \texttt{leaderid} del gruppo diverso a \texttt{id} & Nessuna. & Viene restituito un errore. \\ \hline
+\end{tabular}
+\caption{Tabella dei casi di test}
+\end{table} 
+\end{center}
+
+  \begin{tabular}{|p{0.04\textwidth}|p{0.17\textwidth}|p{0.17\textwidth}|p{0.17\textwidth}|p{0.15\textwidth}|p{0.23\textwidth}|}
+\hline \hline
+\textbf{N} & \textbf{Descrizione} & \textbf{Test Data} & \textbf{Precondizioni} & \textbf{Dipendenze} & \textbf{Risultato atteso} \\ \hline
+\hline \hline
+16 & Utente elimina se stesso & \texttt{id} & \texttt{id} uguale a \texttt{id} utente & Nessuna. & L’utente elimina il proprio account \\ \hline
+17 & Utente elimina un’altro utente & \texttt{id} & \texttt{id} diverso da \texttt{id} utente & Nessuna. & Viene restituito un errore. \\ \hline
+18 & Utente elimina un utente inesistente & \texttt{id} & \texttt{id} non presente nel database. & Nessuna. & Viene restituito un errore. \\ \hline
+19 & Logout & Nessuna. & Nessuna. & Dopo il caso 4. & L’utente esegue il logout. \\ \hline
+20 & Login come admin. & \texttt{Email} \texttt{Password} & \texttt{Email} e \texttt{Password} inserite nel database. & Nessuna. & L’accesso viene garantito e viene creato un cookie per la sessione. \\ \hline
+21 & Admin elimina un utente & Nessuna. & Nessuna. & Dopo il caso 20 & L’admin elimina l’utente. \\ \hline
+22 & Admin elimina tutti gli utenti & Nessuna. & Nessuna. & Dopo il caso 20 & L’admin elimina tutti gli utenti. \\ \hline
+23 & Admin elimina tutti i gruppi & Nessuna. & Nessuna. & Dopo il caso 20 & L’admin elimina tutti i gruppi. \\ \hline
+24 & Leggere i dati di tutti gli utenti e gruppi & Nessuna. & Nessuna. & Dopo il caso 20 & L’admin legge i dati di tutti gli utenti e gruppi \\ \hline
+\end{tabular}
+\newpage
+\section{Github repository e informazioni sul deployment} \label{github-repository-e-informazioni-sul-deployment}
+
+Il progetto Mergify è disponibile al seguente link:  \texttt{\url{https://github.com/orgs/G-51/}}
+\vskip3mm
+È suddiviso in quattro repository:
+
+\begin{itemize}
+    \item “frontend”: contiene il codice relativo al Front-End
+    \item “backend”: contiene il codice relativo al Back-end
+    \item “admin-dashboard”: contiene il codice per accedere alla dashboard e per utilizzare le api per gli amministratori
+    \item “Deliverable”: contiene i PDF di tutti i deliverables
+\end{itemize}
+
+Il deployment è gestito attraverso la piattaforma Vercel ed è disponibile al seguente link: \texttt{\href{https://frontend-rho-khaki.vercel.app/login}{https://frontend-rho-khaki.vercel.app/login}}
+\vskip3mm
+Per accedere alla dashboard per gli amministratori, usufruire del seguente linki:\\ 
+\texttt{\href{https://admin-dashboard-virid-beta.vercel.app/}{https://admin-dashboard-virid-beta.vercel.app/}}
+
+\end{document}

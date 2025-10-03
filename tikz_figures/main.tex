@@ -1,0 +1,37 @@
+\documentclass{standalone}
+\usepackage{tikz}
+\usetikzlibrary{fit, positioning}
+\usetikzlibrary{calc}
+\usetikzlibrary{external}
+% \tikzset{external/system call={pdflatex --shell-escape --fmt=../.preamble --halt-on-error -jobname "\image" "\endofdump\texsource"}}
+\tikzexternalize[prefix=tikz/]
+
+
+\begin{document}
+\begin{tikzpicture}
+	\node (client)[draw, outer sep=2pt] at (-4,0) {client};
+	\node (login-user)[draw, anchor=west, outer sep=2pt] at (2,2) {login-user};
+	\node (refresh-aut-token)[draw, anchor=west, outer sep=2pt] at (2,0) {refresh-aut-token};
+	\node (aut-api)[draw, anchor=west, outer sep=2pt] at (2,-2) {aut-api};
+  \node [fit={(login-user) (refresh-aut-token) (aut-api)}, draw, dashed, inner sep=10pt, label={[rotate = -90, anchor=south]0:MF backend}] {};
+	\node [fit={(client)}, draw, dashed, inner sep=10pt, label={[rotate = 90, anchor=south]180:MF client}] {};
+	\node (1)[draw, circle] at (-2, 2) {1};
+	\node (2)[draw, circle] at (-2, 0) {2};
+	\node (3)[draw, circle] at (-2, -2) {3};
+	%
+	\draw [-latex]($(1.east) + (0,0.2)$) -- ($(login-user.west) + (0,0.2)$) node[midway, above]{credentials};
+	\draw [latex-]($(1.east) + (0,-0.2)$) -- ($(login-user.west) + (0,-0.2)$) node[midway, below]{refreshToken};
+
+	\draw[-latex] ($(2.east) + (0,0.2)$) -- ($(refresh-aut-token.west) + (0,0.2)$)node[midway, above]{refreshToken};
+	\draw[latex-] ($(2.east) + (0,-0.2)$) -- ($(refresh-aut-token.west) + (0,-0.2)$)node[midway, below]{autToken};
+
+	\draw[-latex] ($(3.east) + (0,0.2)$) -- ($(aut-api.west) + (0,0.2)$)node[midway, above]{autToken};
+
+	\draw[latex-] ($(3.east) + (0,-0.2)$) -- ($(aut-api.west) + (0,-0.2)$)node[midway, below]{api response};
+
+
+	\draw [latex-latex](client)--(1);
+	\draw [latex-latex](client)--(2);
+	\draw [latex-latex](client)--(3);
+\end{tikzpicture}
+\end{document}

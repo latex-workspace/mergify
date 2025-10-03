@@ -1,0 +1,17 @@
+# Ignore everything except top level folders and their content
+*
+!*/
+!*/**
+
+# Allow main.tex and main.pdf in any folder
+!**/*.tex
+!**/main.pdf
+
+# Ignore tikz folder externalization folder
+tikz/
+
+.DS_Store
+
+# Allow git files
+!.gitignore
+!README.md

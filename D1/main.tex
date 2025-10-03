@@ -1,0 +1,444 @@
+%&../.preamble
+\endofdump
+
+\usepackage{setspace}
+\usepackage{tabularx}
+\graphicspath{./images/}
+\begin{document}\phantom{a}
+
+\begin{center}
+	\vskip0.5cm
+	{\huge Ingegneria del Software}\\[20pt]
+	{\large Dipartimento di Ingegneria e Scienza dell’Informazione}\\[30pt]
+	{\large Gruppo G-51: Giuliano, Elisa, Mattia}
+\end{center}
+\begin{tikzpicture}[remember picture,overlay]
+	\node (unitn) [anchor=south east,xshift=-1cm,yshift=1cm] at (current page.south east){\includegraphics[width=2cm]{images/Unitn_logo.jpg}};
+	%\node (a) [anchor = south west, xshift=2cm, yshift=2cm] at (current page.south west){\large Anno accademico 2022/2023};
+	\draw (current page.south west) ++ (2,0) coordinate (tmp);
+	\draw (unitn -| tmp) node [anchor = west] {\large Anno accademico 2022/2023};
+	\node [anchor = east, yshift = -1.5] at (unitn.west) {\large Università di Trento};
+	%\node [anchor = north west, yshift=-1] at (a.south west) {\large $ 1^{\text{ o }} $ semestre};
+\end{tikzpicture}
+\vskip20mm
+\begin{minipage}[c]{0.40\textwidth}
+	\includegraphics[width = 5cm]{images/Logo.pdf }
+\end{minipage}
+%
+\begin{minipage}[c]{0.58\textwidth}
+	{\LARGE Mergify - merge your events}
+\end{minipage}
+\vskip3cm
+\begin{center}
+	\hrule
+	\vskip10mm
+	{\huge  Deliverable 1}
+	\vskip5mm
+	{\large Specifica dei requisiti}
+	\vskip10mm
+	\hrule
+	\vskip20mm
+\end{center}
+\newpage
+\doublespacing
+\setcounter{tocdepth}{2}
+\tableofcontents
+\singlespacing
+
+\newpage
+\topskip0pt
+\vspace*{\fill}
+
+\renewcommand{\baselinestretch}{1.25}\normalsize
+\newpage
+\section{Scopo del documento}
+
+Il presente documento espone l'analisi dei requisiti del progetto Mergify in linguaggio naturale, con lo scopo di:
+
+\begin{itemize}
+	\item introdurre gli obiettivi del progetto;
+	\item definire i requisiti funzionali;
+	\item definire i requisiti non funzionali;
+	\item presentare i requisiti del Front End;
+	\item presentare i requisiti del Back End.
+\end{itemize}
+
+\section{Obiettivo}
+
+L'obiettivo principale del progetto è lo sviluppo di una piattaforma completa per la gestione dei calendari, mirata a offrire agli utenti un'esperienza intuitiva ed efficiente nella pianificazione degli impegni personali e nella collaborazione di gruppo.
+
+Gli obiettivi specifici del progetto includono:
+
+\begin{itemize}
+	\item Fornire un'esperienza di registrazione e accesso intuitiva: garantire che gli utenti possano facilmente creare un account e accedere ai servizi offerti dall'applicazione.
+	\item Gestire in modo efficace il calendario personale: offrire agli utenti un calendario personale completo che permetta loro di visualizzare, aggiungere ed editare eventi.
+	\item Agevolare la gestione di gruppi: consentire agli utenti di creare, accedere e gestire gruppi, facilitando le interazioni con i membri dei gruppi esistenti e la creazione di nuovi.
+	\item Visualizzare chiaramente il calendario del gruppo: fornire ai gruppi un calendario con codifiche di colore che indicano le ore di sonno, tenendo conto anche del fuso orario dei singoli partecipanti, delle ore non disponibili e degli eventi del gruppo. Questa soluzione migliora notevolmente la pianificazione condivisa e la comprensione delle disponibilità dei membri del gruppo.
+	\item Abilitare la creazione e modifica di proposte di calendario: consentire agli utenti di creare proposte di calendario dettagliate, includendo informazioni sul titolo, il range temporale, il numero di eventi settimanali e la durata massima degli eventi. Inoltre, l'implementazione di una chat di gruppo consentirà ai singoli utenti di aggiornarsi e discutere attivamente sulla pianificazione del calendario di gruppo. La sincronizzazione nei calendari personali dei membri del gruppo favorisce la pianificazione condivisa, permettendo una visione completa dei propri impegni.
+	\item Garantire la sincronizzazione continua degli eventi: assicurare che qualsiasi modifica apportata agli eventi dei gruppi venga immediatamente riflessa negli eventi personali degli utenti, mantenendo la coerenza tra i calendari personali e di gruppo.
+\end{itemize}
+
+\section{Requisiti Funzionali}
+
+\subsection{[RF1] Registrazione}
+
+\begin{itemize}
+	\item L'applicazione richiede agli utenti di creare un account per accedere ai servizi.
+	\item Gli utenti non registrati devono effettuare il login o la registrazione.
+	\item Durante la fase di registrazione, l’utente deve inserire un indirizzo email e una password, entrambi da confermare per garantire la corretta procedura.
+	\item Se l'utente inserisce un'email già associata a un account esistente, viene visualizzato un messaggio di errore e l'account non viene registrato.
+	\item La registrazione viene completata tramite un link inviato all'email fornita dall’utente. Una volta cliccato il link, l'utente viene autenticato immediatamente.
+\end{itemize}
+
+\subsection{[RF2] Accesso}
+
+\begin{itemize}
+	\item Il login richiede l'inserimento di una email e di una password precedentemente utilizzate durante la registrazione.
+	\item Se l'utente inserisce una password errata, viene segnalato un errore e l'autenticazione fallisce.
+	\item Se l'utente inserisce una email non registrata, viene segnalato un errore e l'autenticazione fallisce.
+\end{itemize}
+
+\subsection{[RF3] Recupero account}
+
+\begin{itemize}
+	\item Gli utenti che dimenticano la propria password di accesso possono richiederne il recupero tramite un'apposita funzione di recupero password.
+	\item Per avviare il processo di recupero, gli utenti devono fornire l’indirizzo email associato al proprio account. Dopo aver inserito l’indirizzo corretto, la piattaforma invia un’email contenente un link per il recupero della password.
+	\item Se l’indirizzo email dato non è collegato a nessun account esistente, viene segnalato un errore e il recupero account fallisce.
+\end{itemize}
+
+\subsection{[RF4] Modifica dei dati personali}
+
+\begin{itemize}
+	\item Gli utenti avranno la possibilità di modificare la propria password e l'indirizzo email dopo aver effettuato l'accesso al sistema.
+	\item Prima di confermare la nuova password, gli utenti saranno tenuti a inserire due volte la password precedente per garantire l'accuratezza della modifica.
+	\item In caso di coincidenza tra la nuova password e quella precedente, la procedura di modifica non sarà completata.
+	\item Prima di confermare definitivamente l'indirizzo email, agli utenti verrà inviata un'email di conferma all'indirizzo fornito entro due ore. La mancata conferma comporterà il rifiuto della modifica.
+	\item In caso di mancato completamento della modifica dei dati personali, verrà visualizzato sullo schermo un messaggio di errore.
+\end{itemize}
+
+\subsection{[RF5] Autenticazione a due fattori}
+
+\begin{itemize}
+	\item Ogni volta che un utente tenta di accedere da un nuovo dispositivo, viene richiesta una conferma dell’identità.
+	\item Per confermare l’accesso, viene inviata un’email di verifica all’indirizzo collegato all’account.
+	\item L’utente non potrà accedere all’account fino a quando non avrà confermato la propria identità cliccando sul link di conferma inviato.
+\end{itemize}
+
+\subsection{[RF6] Calendario Personale}
+
+\begin{itemize}
+	\item Ogni utente dispone di un proprio calendario personale in cui è possibile visualizzare gli impegni in forma settimanale o mensile.
+	\item Gli eventi sono rappresentati come rettangoli nel calendario e mostrano data, ora e titolo specifici.
+	\item È possibile cambiare la visualizzazione del calendario da settimanale a mensile e viceversa.
+\end{itemize}
+
+\subsection{[RF7] Creazione di Eventi sul Calendario Personale}
+
+\begin{itemize}
+	\item Gli utenti possono aggiungere nuovi eventi cliccando sul calendario e specificando data, ora e titolo dell’evento.
+	\item È possibile aggiungere eventi utilizzando un file di tipo ``ical'', che aggiunge diversi eventi al calendario personale.
+	\item È possibile modificare o cancellare un evento successivamente alla creazione del suddetto.
+\end{itemize}
+
+\subsection{[RF8] Gestione dei Gruppi}
+
+\begin{itemize}
+	\item Gli utenti hanno accesso solo ai gruppi a cui appartengono o a cui sono stati invitati.
+	\item È disponibile una barra di ricerca che consente agli utenti di cercare i propri gruppi.
+	\item Gli utenti hanno la possibilità di creare nuovi gruppi.
+	\item Selezionando un gruppo a cui appartengono, gli utenti vengono indirizzati alla pagina del gruppo corrispondente.
+\end{itemize}
+
+\subsection{[RF9] Creazione di Gruppo}
+
+\begin{itemize}
+	\item Durante la creazione di un gruppo, l’utente deve specificare un nome per il gruppo.
+	\item L'utente ha la possibilità di invitare altri membri durante la creazione del gruppo.
+	\item All'interno della pagina del gruppo, sono visualizzati gli indirizzi email degli altri membri del gruppo.
+\end{itemize}
+
+\subsection{[RF10] Invito in un Gruppo}
+
+\begin{itemize}
+	\item Gli utenti possono invitare altri utenti inserendo l'email della persona invitata in una casella apposita. L’invito verrà inviato tramite email.
+	\item Gli utenti invitati possono accettare o rifiutare l'invito a un gruppo. In caso di rifiuto, l’utente invitato perderà diritto di accesso e il gruppo verrà rimosso dalla sezione ``I miei gruppi''.
+\end{itemize}
+
+\subsection{[RF11] Calendario del Gruppo}
+
+\begin{itemize}
+	\item Ogni gruppo dispone di un calendario con eventi differenziati da colori diversi:
+	      \begin{itemize}
+		      \item Blu scuro: ore di sonno di almeno un membro del gruppo (23:00-7:00).
+		      \item Grigio: ore in cui almeno un membro del gruppo è occupato.
+		      \item Giallo: ore degli eventi del gruppo.
+		      \item Non evidenziato: le ore disponibili per fissare un evento.
+	      \end{itemize}
+\end{itemize}
+
+\subsection{[RF12] Proposte di Calendario}
+
+\begin{itemize}
+	\item I membri del gruppo possono creare proposte di calendario selezionando un range temporale, un numero di eventi settimanali e la durata massima di ogni evento.
+	\item La chat di gruppo è disponibile per discutere i dettagli e accordarsi su una proposta comune.
+\end{itemize}
+
+\subsection{[RF13] Sincronizzazione degli Eventi di Gruppo}
+
+\begin{itemize}
+	\item Gli eventi di gruppo vengono sincronizzati automaticamente con i calendari personali dei membri del gruppo.
+	\item Ogni modifica apportata a un evento di gruppo viene immediatamente riflessa nel calendario personale degli utenti.
+\end{itemize}
+
+\subsection{[RF14] Chat di Gruppo}
+
+\begin{itemize}
+	\item I membri del gruppo possono utilizzare una chat interna per discutere le proposte di calendario e aggiornarsi in tempo reale.
+	\item La chat mostra i messaggi dei membri in ordine cronologico.
+\end{itemize}
+
+
+
+
+
+\section{Requisiti Funzionali}
+
+\subsection{[RF13] Autorizzazioni nel Calendario di Gruppo}
+
+\begin{itemize}
+	\item Le autorizzazioni sulle azioni del gruppo sono uniformi per ogni membro del gruppo. Ciò significa che ogni membro ha le stesse autorizzazioni per quanto riguarda le azioni sul calendario del gruppo, come la creazione, la modifica o la cancellazione degli eventi.
+\end{itemize}
+
+\subsection{[RF14] Sincronizzazione degli Eventi}
+
+\begin{itemize}
+	\item Qualsiasi modifica apportata a un evento del gruppo viene automaticamente riflessa anche negli eventi personali degli utenti. Questo assicura la sincronizzazione tra gli eventi del gruppo e quelli personali, garantendo che le informazioni siano sempre aggiornate su tutti i calendari degli utenti appartenenti al gruppo.
+\end{itemize}
+
+\subsection{[RF15] Esportazione in PDF delle Pagine del Calendario}
+
+\begin{itemize}
+	\item L’utente avrà la possibilità di esportare in qualsiasi momento sia la propria pagina del calendario personale che quella di gruppo in formato PDF.
+\end{itemize}
+
+\subsection{[RF16] Chat di gruppo}
+
+\begin{itemize}
+	\item Il sistema deve fornire una funzionalità di chat di gruppo che consenta agli utenti di comunicare in tempo reale con gli altri membri del gruppo.
+	\item La chat di gruppo deve essere legata al calendario di gruppo, prendendone automaticamente il nome e i membri degli utenti. Non è possibile aggiungere membri alla chat di gruppo al di fuori del calendario condiviso.
+	\item È possibile suddividere la chat di gruppo in ‘topic’, migliorando la comunicazione tra i membri del gruppo.
+	\item Gli utenti devono essere in grado di inviare e ricevere messaggi di testo all’interno della chat di gruppo.
+	\item La chat deve supportare la creazione di nuovi gruppi tramite la chat di gruppo.
+	\item La chat di gruppo deve essere accessibile da tutti i membri del gruppo, garantendo contemporaneamente la sicurezza e la privacy delle conversazioni.
+	\item Gli utenti devono poter allegare immagini e documenti nella chat di gruppo.
+\end{itemize}
+
+\subsection{[RF17] Promemoria di un evento}
+
+\begin{itemize}
+	\item Il sistema deve fornire una funzionalità di promemoria degli eventi che consente agli utenti di ricevere notifiche o avvisi prima dell’inizio di un evento programmato nel calendario.
+	\item Il sistema deve inviare automaticamente agli utenti una notifica via email un’ora prima dell’evento.
+	\item La notifica deve contenere informazioni dettagliate sull’evento, come titolo, data, ora ed eventuali note aggiunte dall’utente stesso.
+	\item Gli utenti hanno la possibilità di disattivare le funzionalità di promemoria per gli eventi in qualsiasi momento attraverso le impostazioni del sistema.
+\end{itemize}
+
+\subsection{[RF18] Integrazione con Google Maps}
+
+\begin{itemize}
+	\item Gli utenti devono poter visualizzare una mappa interattiva all’interno dell’applicazione che mostri la posizione dell’evento.
+	\item Il sistema deve permettere agli utenti di ottenere indicazioni stradali per raggiungere il luogo dell’evento dalla loro posizione corrente collegandosi automaticamente con Google Maps.
+	\item L’integrazione con Google Maps deve essere affidabile e garantire un’accurata localizzazione del luogo dell’evento.
+\end{itemize}
+
+\subsection{[RF19] Integrazione con Google Meet}
+
+\begin{itemize}
+	\item Se l’evento avviene online, è possibile per l’utente l’opzione per collegare direttamente l’evento a una riunione su Google Meet e avviarla al momento necessario.
+	\item Dopo aver selezionato questa opzione, gli altri utenti potranno accedere all’incontro direttamente attraverso il calendario di gruppo o attraverso il link che il sistema invia automaticamente nella chat di gruppo.
+	\item Il sistema deve garantire che il link alla riunione su Google Meet sia valido e funzionante al momento dell’evento programmato.
+	\item Gli utenti devono avere la possibilità di modificare o rimuovere il collegamento con Google Meet dall’evento in qualsiasi momento prima dell’inizio della riunione.
+\end{itemize}
+
+\subsection{[RF20] Promemoria del follow up}
+
+\begin{itemize}
+	\item Il sistema deve fornire una funzionalità che consenta a un qualunque utente di attivare un promemoria del follow up per gli appunti presi durante una riunione, da inviare agli assenti del gruppo.
+	\item L’utente deve poter attivare il promemoria del follow up in qualsiasi momento.
+	\item Il sistema deve consentire all’utente di selezionare i membri del gruppo a cui inviare il promemoria.
+	\item Il promemoria del follow up deve includere gli appunti presi durante la riunione in formato PDF e verrà avviato tramite email.
+	\item Il sistema deve garantire la privacy e la sicurezza degli appunti inviati agli altri membri.
+\end{itemize}
+
+\section{Requisiti non funzionali}
+
+\subsection{[NF1] Scalabilità}
+
+\begin{itemize}
+	\item Il sistema potrà gestire almeno fino a 1000 Utenti attivi contemporaneamente.
+\end{itemize}
+
+\subsection{[NF2] Privacy}
+
+\begin{itemize}
+	\item Il sistema dovrà rispettare le normative vigenti sulla privacy, in particolare il Codice della Privacy, testo del D.lgs. n. 196/2003 aggiornato con le modifiche apportate, da ultimo, dal D.L. 2 marzo 2024, n. 19.
+	\item Tutti i dati personali degli utenti devono essere trattati in conformità con le disposizioni del Regolamento Europeo 2016/679 per la protezione dei dati (GDPR), garantendo la trasparenza, la sicurezza e il controllo sui dati da parte degli utenti.
+	\item Gli impegni personali degli utenti non saranno divulgati o condivisi nel calendario di gruppo per garantire la riservatezza. Verrà segnato come ‘non disponibile’ il periodo in cui almeno un utente è impegnato, senza specificare gli impegni personali individuali.
+	\item Il sistema deve ottenere il consenso esplicito degli utenti per l’utilizzo della geolocalizzazione al fine di fornire indicazioni stradali per gli impegni.
+	\item Il sistema deve acquisire il consenso dell'utente per sincronizzare l'account Google nel caso in cui si intenda avviare una riunione utilizzando Google Meet.
+\end{itemize}
+
+\subsection{[NF3] Sicurezza}
+
+\begin{itemize}
+	\item La password inserita in fase di registrazione dovrà essere composta da un numero di caratteri compreso tra 8 e 30 caratteri (estremi inclusi), di cui almeno un carattere alfabetico minuscolo, un carattere alfabetico maiuscolo, un carattere numerico e un carattere speciale.
+	\item Il numero di tentativi di accesso sarà limitato a 5 per indirizzo IP e verrà resettato dopo un periodo di tempo prestabilito.
+	\item Tutti i dati sensibili degli utenti verranno criptati prima di essere memorizzati nel sistema, garantendo un’adeguata protezione dei dati personali.
+	\item Tutti i messaggi inviati nelle varie chat di gruppo saranno criptati prima di essere archiviati nel sistema.
+\end{itemize}
+
+\subsection{[NF4] Gestione dati}
+
+\begin{itemize}
+	\item Il Sistema dovrà garantire una corretta e solida archiviazione dei dati.
+	\item Ogni calendario personale e di gruppo dovrà essere salvato in un Database centralizzato per garantire l’integrità e la disponibilità dei dati.
+	\item Ogni modifica effettuata dall’utente sul calendario dovrà essere salvata dal sistema come versione aggiornata del calendario.
+\end{itemize}
+
+\subsection{[NF5] Compatibilità}
+
+Il Sistema dovrà essere compatibile con le versioni dei browser maggiormente usati:
+
+\begin{itemize}
+	\item Google Chrome della versione 97.0.4692.
+	\item Mozilla Firefox della versione 96.0.
+	\item Microsoft Edge della versione 102.0.1245.50.
+	\item Safari della versione 15.6.1.
+\end{itemize}
+
+\subsection{[NF6] Portabilità}
+
+\begin{itemize}
+	\item Il Sistema dovrà garantire la portabilità su Browser web, con responsive design in base alle dimensioni del dispositivo che si sta utilizzando (Tablet, Smartphone, Computer).
+\end{itemize}
+
+\subsection{[NF7] Multilingua}
+
+\begin{itemize}
+	\item L’utente potrà scegliere la lingua che preferisce con cui interagire con il Sistema, cambiandola nelle impostazioni del profilo. L’utente potrà scegliere tra Italiano o Inglese. La lingua di default sarà l’inglese.
+\end{itemize}
+
+\subsection{[NF8] Manutenzionabilità}
+
+\begin{itemize}
+	\item Gli aggiornamenti del sistema dovranno essere facili e veloci per garantire una manutenzione efficiente e minimizzare i tempi di inattività.
+\end{itemize}
+
+\subsection{[NF9] Armonizzazione delle Fasce Orarie}
+
+\begin{itemize}
+	\item Il sistema dovrà garantire un’armonizzazione efficace delle fasce orarie per consentire una corretta pianificazione degli impegni personali e di gruppo.
+	\item Il sistema dovrà sincronizzare automaticamente le fasce orarie tra i calendari personali e di gruppo per garantire una pianificazione accurata degli eventi condivisi.
+	\item Il sistema dovrà essere in grado di gestire correttamente le differenze orarie durante la visualizzazione e la pianificazione degli eventi, garantendo un’esperienza utente coerente e priva di ambiguità.
+	\item Le ore del sonno prendendo in considerazione le fasce orarie di tutto il gruppo.
+	\item L’utente può attivare o disattivare l’armonizzazione delle Fasce Orarie, nel caso in cui dovesse essere disattivato, si prenderà automaticamente in considerazione la fascia oraria Europea.
+\end{itemize}
+
+\subsection{[NF10] Usabilità}
+
+\begin{itemize}
+	\item L'interfaccia di registrazione dovrà essere semplice e intuitiva, consentendo agli utenti di completare il processo entro un massimo di 5 minuti.
+	\item Dovrà permettere un caricamento delle varie pagine non superiore a 3 secondi in condizioni di rete ottimali.
+\end{itemize}
+
+\subsection{[NF11] Performance del Sistema}
+
+\begin{itemize}
+	\item Il Sistema dovrà permettere di scegliere come visualizzare i propri impegni tra mese o settimana. Inoltre potrà scegliere il colore con cui visualizzare i propri impegni sul calendario personale.
+	\item Il sistema dovrà prevedere due temi di colori: chiaro e scuro. Il tema chiaro sarà quello di default.
+\end{itemize}
+
+\subsection{[NF12] Note evento}
+
+\begin{itemize}
+	\item Il sistema deve fornire la capacità di aggiungere una ‘Nota evento’ a ciascun evento nel calendario.
+	\item La funzionalità di ‘Nota evento’ deve essere intuitiva e di facile utilizzo per gli utenti.
+	\item La nota evento consente agli utenti di inserire dettagli aggiuntivi, come informazioni di contatto, agenda della riunione, link a documenti correlati o altre informazioni rilevanti.
+	\item La Nota evento deve essere visibile agli utenti che hanno accesso all’evento nel calendario e deve essere facilmente modificabile dagli organizzatori dell’evento.
+\end{itemize}
+
+\section{Front-end}
+
+Vengono qui esposti alcuni mockup delle schermate del sistema desktop da realizzare. Le schermate rappresentano come il Sistema verrà utilizzato dall’utente nel rispetto degli requisiti sopra elencati. Vengono in seguito mostrate le seguenti schermate:
+
+\begin{itemize}
+	\item Schermata di Login \textit{[figura \ref{login}]}
+	\item Schermata dei calendari personali \textit{[figura \ref{calview}]};
+	\item Schermata dei gruppi \textit{[figura \ref{groups}]};
+	\item Schermata del calendario condiviso in un gruppo \textit{[figura \ref{outView}]};
+	\item Schermata di generazione automatica di eventi \textit{[figura \ref{generate}]};
+\end{itemize}
+\begin{figure}[H]
+	\begin{center}
+		\includegraphics[width=\textwidth]{images/login.pdf }
+	\end{center}
+	\caption{Schermata di login} \label{login}
+\end{figure}
+
+\begin{figure}[H]
+	\begin{center}
+		\includegraphics[width=\textwidth]{images/calView.pdf }
+	\end{center}
+	\caption{Schermata del calendario personale}\label{calview}
+\end{figure}
+
+\begin{figure}[H]
+	\begin{center}
+		\includegraphics[width=\textwidth]{images/groupsView.pdf }
+	\end{center}
+	\caption{Schermata dei diversi gruppi} \label{groups}
+\end{figure}
+
+\begin{figure}[H]
+	\begin{center}
+		\includegraphics[width=\textwidth]{images/outView.pdf }
+	\end{center}
+	\caption{Schermata di un calendario condiviso} \label{outView}
+\end{figure}
+
+\begin{figure}[H]
+	\begin{center}
+		\includegraphics[width=\textwidth]{images/generateView.pdf }
+	\end{center}
+	\caption{Schermata di generazione automatica di eventi} \label{generate}
+\end{figure}
+
+\section{Back-end}
+
+I sistemi esterni con cui mergify si dovrà interfacciare sono:
+
+\subsection{[BE1] Calendari esterni}
+
+\begin{itemize}
+	\item Si utilizzeranno le API di vari servizi di calendari per inserire sul sito il calendario associato. Questi servizi esterni vengono anche utilizzati in fase di modifica/aggiunta di eventi.
+	\item I servizi che si useranno sono i seguenti:
+	      \begin{itemize}
+		      \item Google Calendar
+		      \item Outlook Calendar
+		      \item Apple Calendar (iCal)
+	      \end{itemize}
+	\item Verranno utilizzati anche in fase di modifica/aggiunta di eventi.
+\end{itemize}
+
+\subsection{[BE2] MongoDB}
+
+\begin{itemize}
+	\item Verrà utilizzato come database per gestire i dati dei profili degli utenti e i dati dei gruppi.
+\end{itemize}
+
+\subsection{[BE3] Gmail API}
+
+\begin{itemize}
+	\item Verranno utilizzate le API di Gmail in fase di registrazione per inviare mail automatiche di verifica dell’account.
+\end{itemize}
+
+\end{document}

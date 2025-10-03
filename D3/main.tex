@@ -1,0 +1,237 @@
+%&../.preamble
+\endofdump
+
+\usepackage{setspace}
+\usepackage{tabularx}
+\graphicspath{./images/}
+\begin{document}\phantom{a}
+\begin{center}
+	\vskip0.5cm
+	{\huge Ingegneria del Software}\\[20pt]
+	{\large Dipartimento di Ingegneria e Scienza dell’Informazione}\\[30pt]
+	{\large Gruppo G-51: Giuliano Campagnolo, Elisa Beltrame, Mattia Marini}
+\end{center}
+\begin{tikzpicture}[remember picture,overlay]
+	\node (unitn) [anchor=south east,xshift=-1cm,yshift=1cm] at (current page.south east){\includegraphics[width=2cm]{images/Logo/Unitn_logo.jpg}};
+	%\node (a) [anchor = south west, xshift=2cm, yshift=2cm] at (current page.south west){\large Anno accademico 2022/2023};
+	\draw (current page.south west) ++ (2,0) coordinate (tmp);
+	\draw (unitn -| tmp) node [anchor = west] {\large Anno accademico 2022/2023};
+	\node [anchor = east, yshift = -1.5] at (unitn.west) {\large Università di Trento};
+	%\node [anchor = north west, yshift=-1] at (a.south west) {\large $ 1^{\text{ o }} $ semestre};
+\end{tikzpicture}
+\vskip20mm
+\begin{minipage}[c]{0.40\textwidth}
+	\includegraphics[width = 5cm]{images/Logo/Logo.pdf }
+\end{minipage}
+%
+\begin{minipage}[c]{0.58\textwidth}
+	{\LARGE Mergify - merge your events}
+\end{minipage}
+\vskip3cm
+\begin{center}
+	\hrule
+	\vskip10mm
+	{\huge Deliverable 3 }
+	\vskip5mm
+	{\large Diagramma delle classi}
+	\vskip10mm
+	\hrule
+	\vskip20mm
+\end{center}
+\newpage
+\doublespacing
+\setcounter{tocdepth}{2}
+\tableofcontents
+\singlespacing
+
+\newpage
+
+\renewcommand{\baselinestretch}{1.25}\normalsize
+
+\tableofcontents
+
+
+\section{Scopo del Documento}
+\label{scopo-del-documento}
+Questo documento presenta la struttura del progetto Mergify, utilizzando diagrammi delle classi in Unified Modeling Language (UML) e codice in Object Constraint Language (OCL).  
+Alla luce del documento precedente, che comprende l'use case diagram, il context diagram e il component diagram, viene qui delineata l'architettura del sistema. Questo documento dettaglia le classi che saranno implementate nel codice e descrive la logica che governa il comportamento del software.  
+Le classi sono rappresentate attraverso un class diagram in UML, mentre la logica del sistema viene espressa tramite OCL. Questo approccio viene adottato in quanto alcuni concetti non possono essere adeguatamente formalizzati altrimenti nel contesto di UML.
+
+\section{Diagramma delle classi}
+\label{1.-diagramma-delle-classi}
+Ogni elemento identificato nel diagramma dei componenti viene trasformato in una o più classi. Ciascuna classe è caratterizzata da un nome, una serie di attributi che descrivono i dati gestiti dalla classe e una lista di metodi che definiscono le operazioni disponibili. Le classi possono anche essere associate tra loro, fornendo così informazioni sulle relazioni esistenti tra di loro. Durante questo processo, si è prestata particolare attenzione a massimizzare la coesione e a minimizzare l'accoppiamento tra le classi.
+
+\subsection{Utente, gruppo e chat}
+\label{1.1-utente-gruppo-e-chat}
+All’interno dell’applicazione vi è definito un solo tipo di utente. I metodi della classe \texttt{Utente} permettono di accedere e modificare i suoi attributi. La classe \texttt{Utente} rappresenta l’attore che contiene le informazioni riguardo l’utilizzatore. Il metodo \texttt{SincronizzaDaGruppo} si occupa di caricare gli eventi proposti nel gruppo nel calendario dello stesso utente, in modo da mantenerlo sincronizzato. 
+
+Gli utenti interagiscono tra di loro all’interno dei gruppi. La classe \texttt{Gruppo} rappresenta un insieme di utenti che possono interagire tra loro attraverso una chat e condividere eventi. Gli utenti possono essere aggiunti o rimossi dal gruppo, e gli eventi possono essere creati e gestiti all'interno del gruppo. La classe \texttt{Gruppo} si occupa di tenere aggiornate le informazioni per i partecipanti attraverso l’utilizzo della chat di gruppo.
+
+La classe \texttt{Chat} gestisce la comunicazione tra i membri di un gruppo. La chat contiene una lista di messaggi (\texttt{messaggi}). Gli utenti possono inviare nuovi messaggi tramite il metodo \texttt{inviaMessaggio()}, e la lista di messaggi può essere ottenuta attraverso il metodo \texttt{ottieniMessaggi()}.
+
+Sia la classe \texttt{Gruppo} che la classe \texttt{Utente} interagiscono con la classe \texttt{Calendario}, che si occupa di gestire gli eventi creati. L’ID del calendario si riferisce all’ID dell’utente o del gruppo a cui appartiene; se è null, non appartiene a nessuno.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{images/image1.pdf}
+\caption{Utente, gruppo e chat}
+\end{figure}
+
+\subsection{Gestione Calendario}
+\label{1.2-gestione-calendario}
+La funzione calendario di gruppo è una delle classi più importanti dell'applicazione. Essa gestisce gli eventi creati dagli utenti e dai gruppi, permettendo una gestione centralizzata e sincronizzata degli eventi. Ogni calendario è identificato da un identificatore unico (\texttt{idCalendario}) e contiene una lista di eventi (\texttt{eventi}). Gli utenti e i gruppi possono aggiungere eventi al calendario utilizzando i metodi \texttt{aggiungiEvento()}, \texttt{rimuoviEvento()}, e \texttt{ottieniEventi()}. L’ID del calendario (\texttt{idCalendario}) si riferisce all’ID dell’utente o del gruppo a cui appartiene; se è null, il calendario non appartiene a nessuno.
+
+La classe \texttt{Evento} è strettamente associata alla classe \texttt{Calendario} e definisce gli eventi che possono essere creati all'interno di un gruppo. Ogni evento ha un identificatore unico (\texttt{idEvento}), un nome (\texttt{nomeEvento}), una descrizione (\texttt{descrizione}), e un organizzatore (\texttt{organizzatore}). I metodi della classe \texttt{Evento}, come \texttt{getNomeEvento()}, \texttt{setNomeEvento()}, \texttt{getDescrizione()}, \texttt{setDescrizione()}, \texttt{getOrganizzatore()}, e \\ \texttt{setOrganizzatore()}, permettono di gestire e modificare i dettagli dell'evento.
+
+La classe \texttt{Parser} è una funzionalità aggiuntiva che si occupa di convertire i dati degli eventi tra diversi formati, facilitando l'importazione e l'esportazione delle informazioni. I metodi della classe \texttt{Parser}, come \texttt{parseEventoDaJson()}, \texttt{parseEventoDaXml()}, e \texttt{convertiEventoInJson()}, permettono di trasformare i dati degli eventi da e verso formati JSON e XML, garantendo così una maggiore interoperabilità del sistema.
+
+\begin{figure}[H]
+\centering
+\includegraphics[scale=0.6]{images/image2.pdf}
+\caption{Gestione Calendario}
+\end{figure}
+
+\subsection{Gestione Evento}
+\label{1.3-gestione-evento}
+Gli eventi sono ulteriormente dettagliati attraverso l'uso delle classi \texttt{Timestamp} e \texttt{Data}. La classe \texttt{Timestamp} gestisce le informazioni temporali relative a un evento, assicurando che la data e l'ora siano precise e ben definite. Gli attributi principali includono la data (\texttt{data}) e l'ora (\texttt{ora}) dell'evento. I metodi \texttt{getData()}, \texttt{setData()}, \texttt{getOra()}, e \texttt{setOra()} permettono di gestire queste informazioni in modo accurato.  
+La classe \texttt{Data} rappresenta le date associate agli eventi e lavora in stretta collaborazione con la classe \texttt{Timestamp}. Gli attributi della classe \texttt{Data} includono l'anno (\texttt{anno}), il mese (\texttt{mese}), e il giorno (\texttt{giorno}). I metodi \texttt{getAnno()}, \texttt{setAnno()}, \texttt{getMese()}, \texttt{setMese()}, \texttt{getGiorno()}, e \texttt{setGiorno()} permettono di accedere e modificare i dettagli della data, garantendo che le informazioni temporali siano complete e corrette.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{images/image3.pdf}
+\caption{Gestione Evento}
+\end{figure}
+
+\subsection{Visualizzatore Calendario}
+\label{1.4-visualizzatore-calendario}
+Dall’analisi del diagramma dei componenti emerge chiaramente la necessità di implementare funzioni di visualizzazione per il calendario, come evidenziato nella pagina "Mio Calendario".
+
+Per soddisfare questa esigenza, è stata progettata la classe \texttt{VisualizzatoreCalendario}, che gioca un ruolo centrale nella gestione e presentazione del calendario.
+
+La classe \texttt{VisualizzatoreCalendario} è responsabile della visualizzazione delle componenti del calendario. Essa mostra in modo chiaro e organizzato gli eventi programmati e le date. La visualizzazione del calendario è una funzione cruciale, poiché consente agli utenti di avere una panoramica completa dei loro appuntamenti e delle attività future.
+
+Oltre alla visualizzazione del calendario, \texttt{VisualizzatoreCalendario} gestisce anche la \texttt{BarraStrumenti}, una componente implementata nella classe omonima. La \texttt{BarraStrumenti} offre agli utenti diverse opzioni per interagire con il calendario, come aggiungere nuovi eventi, modificare quelli esistenti e accedere ad altre funzioni utili. Questo strumento è essenziale per garantire un'interazione fluida e intuitiva con il calendario.
+
+Un'altra funzione importante di \texttt{VisualizzatoreCalendario} è la gestione della \texttt{BarraNavigazione}, implementata nella classe \texttt{BarraNavigazione}. La \texttt{BarraNavigazione} consente agli utenti di spostarsi agevolmente tra i diversi mesi e di selezionare i giorni specifici. Questo aspetto della navigazione è fondamentale per una gestione efficace del calendario, permettendo agli utenti di trovare rapidamente le date e le informazioni desiderate.
+
+In sintesi, la classe \texttt{VisualizzatoreCalendario} integra diverse funzionalità per fornire una soluzione completa per la visualizzazione e la gestione del calendario. Essa combina la visualizzazione degli eventi con gli strumenti di navigazione e gestione, offrendo così un'esperienza utente coerente e ben strutturata.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{images/image4.pdf}
+\caption{Visualizzatore Calendario}
+\end{figure}
+
+\subsection{Gestore Autenticazione}
+\label{1.5-gestore-autenticazione}
+La gestione della creazione dell'account e dell'autenticazione degli utenti è centralizzata nella classe \texttt{GestoreAccessi}. Questa classe si occupa di tutte le operazioni relative agli accessi, garantendo che le operazioni di registrazione e login siano gestite in modo sicuro e organizzato.
+
+La classe \texttt{GestoreAccessi} si avvale di \texttt{LettoreDB} e \texttt{ScrittoreDB} per gestire le operazioni di lettura e scrittura sul database. \texttt{LettoreDB} è responsabile della lettura dei dati, come la verifica delle credenziali durante il login, mentre \texttt{ScrittoreDB} gestisce la scrittura dei dati, come la registrazione di nuovi utenti e la memorizzazione delle informazioni di autenticazione.
+
+In aggiunta, la \texttt{GestioneMail} è gestita dalla classe \texttt{GestoreMail}, che è dedicata esclusivamente alle operazioni legate all'uso delle email. Questa classe si occupa di inviare e ricevere messaggi, gestire notifiche e altre comunicazioni via email necessarie per il funzionamento del sistema.
+
+In sintesi, la classe \texttt{GestoreAccessi} centralizza la gestione dell'autenticazione e della creazione degli account, supportata dalle operazioni di database tramite \texttt{LettoreDB} e \texttt{ScrittoreDB}, mentre \texttt{GestoreMail} si occupa delle comunicazioni via email.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{images/image5.pdf}
+\caption{Gestore Autenticazione}
+\end{figure}
+
+\subsection{Diagramma delle classi Complessivo}
+\label{1.6-diagramma-delle-classi-complessivo}
+Segue il diagramma delle classi, che include tutte le classi del sistema. Alcuni commenti sono presenti nel diagramma per chiarire le funzionalità che potrebbero non essere immediatamente evidenti.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{images/image6.pdf}
+\caption{Diagramma delle classi Complessivo}
+\end{figure}
+
+\section{Codice In Object Constraint Language}
+\label{2.-codice-in-object-constraint-language}
+In questo capitolo è descritta in modo formale la logica prevista nell’ambito di alcune operazioni di alcune classi. Tale logica viene descritta in Object Constraint Language (OCL) perché tali concetti non sono esprimibili in nessun altro modo formale nel contesto di UML.
+
+\subsection{Verifica dello stato di autenticazione}
+\label{2.1-verifica-dello-stato-di-autenticazione}
+Il valore booleano verifica se l’utente è stato verificato attraverso l’autenticazione via mail. Ogni azione dell’utente è preclusa fino a quando non è verificato.
+
+La condizione è sulla classe \texttt{Utente}:  
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{images/image7.pdf}
+\caption{Classe Utente}
+\end{figure}
+
+è espressa in OCL attraverso una precondizione con questo codice:
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{images/image8.pdf}
+\caption{Codice OCL per verifica dello stato di autenticazione}
+\end{figure}
+
+\subsection{Aggiunta nuovo utente e nuovo Gruppo}
+\label{2.2-aggiunta-nuovo-utente-e-nuovo-gruppo}
+L’utente che aggiunge un account non può essere già registrato con un account con la stessa mail.
+
+La condizione riguarda la classe \texttt{ScrittoreDB} e coinvolge:  
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{images/image9.pdf}
+\caption{Aggiunta nuovo utente}
+\end{figure}
+
+è espressa in OCL attraverso una precondizione con questo codice:
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{images/image10.pdf}
+\caption{Codice OCL per aggiunta nuovo utente}
+\end{figure}
+
+Analogamente per i gruppi che coinvolge, oltre alle classi \texttt{LettoreDB} e \texttt{ScrittoreDB} sopra, anche la classe \texttt{Gruppo}:  
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{images/image11.pdf}
+\caption{Classe Gruppo}
+\end{figure}
+
+è espressa quindi in OCL:
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{images/image12.pdf}
+\caption{Codice OCL per aggiunta nuovo gruppo}
+\end{figure}
+
+\subsection{Id del Calendario}
+\label{2.3-id-del-calendario}
+L’id del calendario si riferisce all’id dell’utente o del gruppo al quale appartiene.
+
+La condizione è sulla classe \texttt{Calendario} e coinvolge anche le seguenti classi:
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{images/image13.pdf}
+\caption{Id del Calendario}
+\end{figure}
+
+è espressa in OCL attraverso una invariante con questo codice:
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{images/image14.pdf}
+\caption{Codice OCL per Id del Calendario}
+\end{figure}
+
+\section{Diagramma delle classi con codice OCL}
+\label{3.-diagramma-delle-classi-con-codice-ocl}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{images/image15.pdf}
+\caption{Diagramma delle classi con codice OCL}
+\end{figure}
+
+\end{document}
